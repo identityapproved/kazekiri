@@ -1,0 +1,11 @@
+[+] Switching mon0 to channel 1
+[+] Waiting for beacon from 12:34:56:78:9A:BC
+[+] Received beacon from 12:34:56:78:9A:BC
+[+] Associated with 12:34:56:78:9A:BC (ESSID: wps)
+[+] Sending EAPOL START request
+[+] Sending EAPOL START request
+[!] WARNING: Receive timeout occurred
+[+] Sending WSC NACK
+[+] Received deauth request
+[!] WARNING: Receive timeout occurred
+[!] WPS transaction failed (code: 0x02), re-trying last pin

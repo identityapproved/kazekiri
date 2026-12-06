@@ -1,0 +1,12 @@
+# Test fixtures and unit tests use fake / anonymized BSSIDs (MAC-shaped), not
+# real addresses. Exempt the public category (MAC/IP) for the test tree only;
+# secret and identity checks still apply there.
+public:crates/core/tests/*
+public:crates/core/tests/fixtures/*
+
+# The MIT copyright line necessarily carries the author handle.
+identity:LICENSE
+
+# The README front page links the project's own public repo URLs, which carry
+# the public GitHub handle. Only the identity category is exempted here.
+identity:README.md

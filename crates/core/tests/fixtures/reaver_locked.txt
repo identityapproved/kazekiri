@@ -1,0 +1,7 @@
+[+] Switching mon0 to channel 1
+[+] Waiting for beacon from 12:34:56:78:9A:BC
+[+] Received beacon from 12:34:56:78:9A:BC
+[+] Associated with 12:34:56:78:9A:BC (ESSID: wps)
+[+] Sending EAPOL START request
+[!] WARNING: Detected AP rate limiting, waiting 60 seconds before re-checking
+[!] WARNING: The AP is locked (ap_setup_locked), aborting session

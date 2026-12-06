@@ -1,0 +1,12 @@
+[package]
+name = "kazekiri"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "AP-agnostic WPS attack orchestrator (reuses reaver/bully/wash)."
+
+[dependencies]
+anyhow.workspace = true
+clap = { workspace = true }
+serde_json.workspace = true
+kazekiri-core = { path = "../core" }

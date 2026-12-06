@@ -1,0 +1,19 @@
+[+] Switching mon0 to channel 1
+[+] Waiting for beacon from 12:34:56:78:9A:BC
+[+] Received beacon from 12:34:56:78:9A:BC
+[+] Associated with 12:34:56:78:9A:BC (ESSID: wps)
+[+] Sending EAPOL START request
+[+] Received identity request
+[+] Sending identity response
+[+] Received M1 message
+[+] Sending M2 message
+[+] Received M3 message
+[+] Sending M4 message
+[+] Received M5 message
+[+] Sending M6 message
+[+] Received M7 message
+[+] Sending WSC NACK
+[+] Pin cracked in 1 seconds
+[+] WPS PIN: '12345670'
+[+] WPA PSK: 'wpstest12345'
+[+] AP SSID: 'wps'
