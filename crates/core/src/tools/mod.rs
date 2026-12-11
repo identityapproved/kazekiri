@@ -39,10 +39,7 @@ pub fn capabilities() -> Capabilities {
     let reaver_help = help_text("reaver");
     Capabilities {
         reaver: reaver_help.is_some(),
-        reaver_pixie: reaver_help
-            .as_deref()
-            .map(reaver_supports_pixie)
-            .unwrap_or(false),
+        reaver_pixie: reaver_help.as_deref().is_some_and(reaver_supports_pixie),
         bully: help_text("bully").is_some(),
     }
 }

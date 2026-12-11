@@ -14,7 +14,12 @@ pub fn argv(cfg: &WpsConfig, method: Method) -> Vec<String> {
         a.push(ch.to_string());
     }
     match method {
+        Method::EmptyPin => {
+            a.push("-p".into());
+            a.push(String::new());
+        }
         Method::Pixie => a.push("-d".into()),
+        Method::CandidatePin => {} // handled by argv_candidate
         Method::OnlinePin => {
             if let Some(pin) = &cfg.pin {
                 a.push("-p".into());
@@ -22,6 +27,20 @@ pub fn argv(cfg: &WpsConfig, method: Method) -> Vec<String> {
             }
         }
     }
+    a.push(cfg.iface.clone());
+    a
+}
+
+/// Build bully argv for a single-attempt candidate PIN test.
+pub fn argv_candidate(cfg: &WpsConfig, pin: &str) -> Vec<String> {
+    let mut a = vec!["-b".into(), cfg.bssid.clone()];
+    if let Some(ch) = cfg.channel {
+        a.push("-c".into());
+        a.push(ch.to_string());
+    }
+    a.push("-p".into());
+    a.push(pin.to_string());
+    // bully doesn't have a -g equivalent; single-pin with -p is one attempt.
     a.push(cfg.iface.clone());
     a
 }

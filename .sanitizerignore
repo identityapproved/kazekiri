@@ -4,6 +4,14 @@
 public:crates/core/tests/*
 public:crates/core/tests/fixtures/*
 
+# These source files carry fake / example MACs too: inline unit tests, doc
+# comments, and one user-facing "expected format" string. Same rationale as
+# above - drop only the public MAC/IP category, keep secret/identity/path.
+public:crates/core/src/pins.rs
+public:crates/core/src/recon.rs
+public:crates/core/src/iface.rs
+public:crates/mcp/src/tools.rs
+
 # The MIT copyright line necessarily carries the author handle.
 identity:LICENSE
 

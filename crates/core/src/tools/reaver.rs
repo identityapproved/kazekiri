@@ -3,8 +3,9 @@
 use crate::tools::cap;
 use crate::wps::{Method, Outcome, WpsConfig};
 
-/// Build reaver argv for one method.
-pub fn argv(cfg: &WpsConfig, method: Method) -> Vec<String> {
+/// Base argv shared by every reaver invocation: interface, BSSID, verbosity
+/// and (when known) the locked channel.
+fn base_argv(cfg: &WpsConfig) -> Vec<String> {
     let mut a = vec![
         "-i".into(),
         cfg.iface.clone(),
@@ -16,8 +17,21 @@ pub fn argv(cfg: &WpsConfig, method: Method) -> Vec<String> {
         a.push("-c".into());
         a.push(ch.to_string());
     }
+    a
+}
+
+/// Build reaver argv for one method.
+pub fn argv(cfg: &WpsConfig, method: Method) -> Vec<String> {
+    let mut a = base_argv(cfg);
     match method {
+        Method::EmptyPin => {
+            a.push("-p".into());
+            a.push(String::new());
+            a.push("-g".into());
+            a.push("1".into());
+        }
         Method::Pixie => a.push("-K".into()),
+        Method::CandidatePin => {} // handled by argv_candidate
         Method::OnlinePin => {
             if let Some(pin) = &cfg.pin {
                 a.push("-p".into());
@@ -25,6 +39,20 @@ pub fn argv(cfg: &WpsConfig, method: Method) -> Vec<String> {
             }
         }
     }
+    a
+}
+
+/// Build reaver argv for a single-attempt candidate PIN test.
+/// Uses `-g 1` (one attempt), `-l` (lock-detect), `-r 60` (60s lock wait).
+pub fn argv_candidate(cfg: &WpsConfig, pin: &str) -> Vec<String> {
+    let mut a = base_argv(cfg);
+    a.push("-p".into());
+    a.push(pin.to_string());
+    a.push("-g".into());
+    a.push("1".into());
+    a.push("-l".into());
+    a.push("-r".into());
+    a.push("60".into());
     a
 }
 
