@@ -12,7 +12,14 @@
         pkgs = import nixpkgs { inherit system; };
         # Tools kazekiri shells out to. Baked onto the binary's PATH so it works
         # under sudo and off a bare login shell.
-        runtimeTools = [ pkgs.reaverwps-t6x pkgs.bully pkgs.iw pkgs.aircrack-ng ];
+        runtimeTools = [
+          pkgs.reaverwps-t6x
+          pkgs.bully
+          pkgs.iw
+          pkgs.aircrack-ng
+          pkgs.iproute2 # `ip link` for monitor setup
+          pkgs.macchanger # MAC randomization for monitor setup
+        ];
       in
       {
         packages.default = pkgs.rustPlatform.buildRustPackage {

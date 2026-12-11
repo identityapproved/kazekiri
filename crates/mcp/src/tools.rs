@@ -117,13 +117,13 @@ pub fn list_interfaces() -> ToolResult {
 
 pub fn enable_monitor(iface_name: &str) -> ToolResult {
     validate_iface(iface_name)?;
-    let mon = iface::enable_monitor(iface_name).map_err(|e| e.to_string())?;
+    let mon = iface::enable_monitor(iface_name, false).map_err(|e| e.to_string())?;
     Ok(json!({ "monitor_interface": mon }))
 }
 
 pub fn disable_monitor(iface_name: &str) -> ToolResult {
     validate_iface(iface_name)?;
-    iface::disable_monitor(iface_name).map_err(|e| e.to_string())?;
+    iface::disable_monitor(iface_name, false).map_err(|e| e.to_string())?;
     Ok(json!({ "disabled": iface_name }))
 }
 

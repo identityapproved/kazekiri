@@ -27,15 +27,21 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
-    /// Enable monitor mode on an interface (readies the radio).
+    /// Ready the radio: create a mon0 vif on the interface and randomize its MAC.
     MonUp {
         #[arg(short, long)]
         iface: String,
+        /// Keep the burned-in MAC (skip randomization).
+        #[arg(long)]
+        keep_mac: bool,
     },
-    /// Disable monitor mode on a monitor interface.
+    /// Remove the mon0 vif and restore the interface (and its MAC).
     MonDown {
         #[arg(short, long)]
         iface: String,
+        /// Keep the current MAC (skip restoring the burned-in one).
+        #[arg(long)]
+        keep_mac: bool,
     },
     /// Scan for networks in range on a ready monitor interface.
     Scan {
@@ -134,8 +140,8 @@ fn main() -> Result<()> {
     match cli.cmd {
         Cmd::Wps(a) => run_wps(a),
         Cmd::Interfaces { json } => run_interfaces(json),
-        Cmd::MonUp { iface } => run_mon_up(&iface),
-        Cmd::MonDown { iface } => run_mon_down(&iface),
+        Cmd::MonUp { iface, keep_mac } => run_mon_up(&iface, keep_mac),
+        Cmd::MonDown { iface, keep_mac } => run_mon_down(&iface, keep_mac),
         Cmd::Scan {
             iface,
             duration,
@@ -191,15 +197,15 @@ fn run_interfaces(json: bool) -> Result<()> {
     Ok(())
 }
 
-fn run_mon_up(iface: &str) -> Result<()> {
-    let mon = iface::enable_monitor(iface)?;
-    println!("{mon}");
+fn run_mon_up(iface: &str, keep_mac: bool) -> Result<()> {
+    let mon = iface::enable_monitor(iface, keep_mac)?;
+    println!("monitor vif {mon} is up on {iface} (base left down)");
     Ok(())
 }
 
-fn run_mon_down(iface: &str) -> Result<()> {
-    iface::disable_monitor(iface)?;
-    println!("monitor mode disabled on {iface}");
+fn run_mon_down(iface: &str, keep_mac: bool) -> Result<()> {
+    iface::disable_monitor(iface, keep_mac)?;
+    println!("monitor vif removed; {iface} restored");
     Ok(())
 }
 
