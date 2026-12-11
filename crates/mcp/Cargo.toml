@@ -1,0 +1,19 @@
+[package]
+name = "kazekiri-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "kazekiri-mcp"
+path = "src/main.rs"
+
+[dependencies]
+kazekiri-core = { path = "../core" }
+anyhow.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rmcp = { version = "3.13.0", features = ["server", "macros", "transport-io"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "io-std"] }
+schemars = "1.2.3"
