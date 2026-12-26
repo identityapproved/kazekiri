@@ -57,10 +57,16 @@ pub struct WpsAttackParams {
     pub channel: Option<u32>,
     #[serde(default)]
     pub pin: Option<String>,
-    #[serde(default)]
+    #[serde(default = "default_true")]
     pub pixie: bool,
     #[serde(default)]
+    pub pin_only: bool,
+    #[serde(default)]
     pub bully: bool,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 impl WpsAttackParams {
@@ -77,6 +83,7 @@ impl WpsAttackParams {
             channel: self.channel,
             pin: self.pin.clone(),
             pixie: self.pixie,
+            pin_only: self.pin_only,
             force_bully: self.bully,
             no_pin_prediction: false,
             pin_limit: None,
@@ -228,6 +235,7 @@ mod tests {
             channel: Some(6),
             pin: Some("12345670".into()),
             pixie: true,
+            pin_only: false,
             bully: false,
         };
         assert!(p.validate().is_ok());
@@ -245,7 +253,8 @@ mod tests {
         let p: WpsAttackParams =
             serde_json::from_value(json!({ "iface": "mon0", "bssid": BSSID })).unwrap();
         assert_eq!(p.channel, None);
-        assert!(!p.pixie);
+        assert!(p.pixie); // Pixie Dust defaults on.
+        assert!(!p.pin_only);
         assert!(!p.bully);
     }
 

@@ -49,6 +49,10 @@ pub struct WpsConfig {
     pub pin: Option<String>,
     /// Try Pixie Dust before the online PIN.
     pub pixie: bool,
+    /// Stop once the PIN is recovered, even without the PSK. Default is full
+    /// recovery: if a method returns a PIN but no PSK (some reaver builds do
+    /// after `reaver -K`), run one more known-PIN exchange to read the PSK.
+    pub pin_only: bool,
     /// Force the bully engine even if reaver is available.
     pub force_bully: bool,
     /// Skip the computed-candidate-PIN phase.
@@ -173,7 +177,43 @@ pub fn run(cfg: &WpsConfig) -> Result<Outcome> {
         }
     }
 
+    // Full recovery: a method may hand back a PIN but no PSK (some reaver
+    // builds stop at the PIN after `reaver -K`). Unless pin_only, run one
+    // known-PIN exchange to read the PSK.
+    if !cfg.pin_only {
+        if let Some(pin) = outcome.pin.clone() {
+            if outcome.psk.is_none() {
+                let parsed = fetch_psk(cfg, engine, &pin)?;
+                if parsed.essid.is_some() {
+                    outcome.essid = parsed.essid;
+                }
+                if parsed.psk.is_some() {
+                    outcome.psk = parsed.psk;
+                }
+                outcome.locked = outcome.locked || parsed.locked;
+            }
+        }
+    }
+
     Ok(outcome)
+}
+
+/// Fetch the PSK for an already-recovered PIN with one known-PIN exchange.
+/// Used when a method (e.g. Pixie Dust) returned a PIN but no PSK.
+fn fetch_psk(cfg: &WpsConfig, engine: Engine, pin: &str) -> Result<Outcome> {
+    let (bin, args) = match engine {
+        Engine::Reaver => ("reaver", tools::reaver::argv_candidate(cfg, pin)),
+        Engine::Bully => ("bully", tools::bully::argv_candidate(cfg, pin)),
+    };
+    eprintln!(
+        "[kazekiri] recovered PIN {pin}, fetching PSK: {bin} {}",
+        args.join(" ")
+    );
+    let text = process::run_streaming(bin, &args)?;
+    Ok(match engine {
+        Engine::Reaver => tools::reaver::parse(&text),
+        Engine::Bully => tools::bully::parse(&text),
+    })
 }
 
 /// Run the computed-candidate-PIN sub-phase via reaver single-attempt runs.
@@ -270,6 +310,7 @@ mod tests {
             channel: Some(1),
             pin: None,
             pixie,
+            pin_only: false,
             force_bully,
             no_pin_prediction: false,
             pin_limit: None,
