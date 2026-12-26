@@ -12,6 +12,11 @@ public:crates/core/src/recon.rs
 public:crates/core/src/iface.rs
 public:crates/mcp/src/tools.rs
 
+# TUI demo dataset and its unit test carry fake MACs/BSSIDs (`--demo` runs with
+# no radio). Same rationale: drop only public MAC/IP, keep secret/identity/path.
+public:crates/tui/src/demo.rs
+public:crates/tui/src/app.rs
+
 # The MIT copyright line necessarily carries the author handle.
 identity:LICENSE
 

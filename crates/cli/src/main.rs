@@ -13,8 +13,12 @@ use kazekiri_core::{deauth, iface, pins, recommend, vendor};
     about = "AP-agnostic WPS attack orchestrator"
 )]
 struct Cli {
+    /// Run a one-shot subcommand; omit to open the TUI (kazekiri's main mode).
     #[command(subcommand)]
-    cmd: Cmd,
+    cmd: Option<Cmd>,
+    /// TUI only: use built-in demo data (no radio or root needed).
+    #[arg(long, global = true)]
+    demo: bool,
 }
 
 #[derive(Subcommand)]
@@ -118,9 +122,12 @@ struct WpsArgs {
     /// Known or partial PIN for the online attack (omit to brute).
     #[arg(short, long)]
     pin: Option<String>,
-    /// Try Pixie Dust before the online PIN.
+    /// Skip Pixie Dust (tried first by default).
     #[arg(long)]
-    pixie: bool,
+    no_pixie: bool,
+    /// Stop at the recovered PIN; skip the extra exchange that reads the PSK.
+    #[arg(long)]
+    pin_only: bool,
     /// Force the bully engine.
     #[arg(long)]
     bully: bool,
@@ -137,7 +144,18 @@ struct WpsArgs {
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
-    match cli.cmd {
+    let Some(cmd) = cli.cmd else {
+        return kazekiri_tui::run(kazekiri_tui::Opts {
+            demo: cli.demo,
+            ..Default::default()
+        })
+        .map_err(|e| anyhow::anyhow!("{e:#}"));
+    };
+    dispatch(cmd)
+}
+
+fn dispatch(cmd: Cmd) -> Result<()> {
+    match cmd {
         Cmd::Wps(a) => run_wps(a),
         Cmd::Interfaces { json } => run_interfaces(json),
         Cmd::MonUp { iface, keep_mac } => run_mon_up(&iface, keep_mac),
@@ -322,7 +340,8 @@ fn run_wps(a: WpsArgs) -> Result<()> {
         bssid: a.bssid,
         channel: a.channel,
         pin: a.pin,
-        pixie: a.pixie,
+        pixie: !a.no_pixie,
+        pin_only: a.pin_only,
         force_bully: a.bully,
         no_pin_prediction: a.no_pin_prediction,
         pin_limit: a.pin_limit,

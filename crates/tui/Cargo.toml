@@ -1,0 +1,11 @@
+[package]
+name = "kazekiri-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Full-screen terminal UI for kazekiri: radio, scanner and recon."
+
+[dependencies]
+kazekiri-core = { path = "../core" }
+ratatui.workspace = true
+color-eyre.workspace = true
